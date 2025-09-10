@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Basic TODO</title>
+</head>
+<body>
+    <h1>TODO List</h1>
+    
+    <input type="text" id="todoInput" placeholder="Enter task">
+    <button onclick="addTask()">Add</button>
+    
+    <ul id="todoList"></ul>
+    
+    <button onclick="clearAll()">Clear All</button>
+
+    <script>
+        let todos = [];
+        let nextId = 1;
+
+        function addTask() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            
+            if (text === '') return;
+            
+            const todo = {
+                id: nextId++,
+                text: text,
+                completed: false
+            };
+            
+            todos.push(todo);
+            input.value = '';
+            render();
+        }
+
+        function removeTask(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            render();
+        }
+
+        function toggleTask(id) {
+            const todo = todos.find(todo => todo.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                render();
+            }
+        }
+
+        function clearAll() {
+            todos = [];
+            render();
+        }
+
+        function render() {
+            const list = document.getElementById('todoList');
+            list.innerHTML = '';
+            
+            todos.forEach(todo => {
+                const li = document.createElement('li');
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = todo.completed;
+                checkbox.onchange = () => toggleTask(todo.id);
+                
+                const span = document.createElement('span');
+                span.textContent = todo.text;
+                if (todo.completed) {
+                    span.style.textDecoration = 'line-through';
+                }
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.onclick = () => removeTask(todo.id);
+                
+                li.appendChild(checkbox);
+                li.appendChild(span);
+                li.appendChild(deleteBtn);
+                list.appendChild(li);
+            });
+        }
+
+        document.getElementById('todoInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        render();
+    </script>
+</body>
+</html>
